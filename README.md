@@ -6,6 +6,7 @@ Upload an outfit photo and receive structured, shoppable metadata for each visib
 
 - Python 3.11+
 - An [OpenAI API key](https://platform.openai.com/api-keys)
+- A [SerpAPI API key](https://serpapi.com/) for product research
 
 ## Setup
 
@@ -16,7 +17,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Copy `.env.example` to `.env`, then set `OPENAI_API_KEY`. The real `.env` is ignored by Git.
+Copy `.env.example` to `.env`, then set `OPENAI_API_KEY` and `SERPAPI_API_KEY`. The real `.env` is ignored by Git.
 
 ```bash
 python -m uvicorn app.main:app --reload
@@ -33,6 +34,14 @@ curl -X POST http://127.0.0.1:8000/analyze \
 ```
 
 The endpoint returns an `OutfitAnalysis` JSON object with an `items` array. Invalid files and oversized images are rejected before analysis.
+
+## Product research
+
+Each analyzed item offers Best Fit, Similar, and Related searches. `POST /search` accepts one `ClothingItem`; `POST /search/batch` accepts multiple items and keeps their searches separate. Their API bucket values are `best_fit`, `similar`, and `related` respectively.
+
+Searches run only when a user clicks a bucket. Best Fit sends the item crop and its query to SerpAPI's Google Lens engine, then falls back to one Shopping request when Lens finds no relevant products. Similar and Related use only their respective queries with Google Shopping. No price cap is applied unless a caller explicitly supplies `max_price`.
+
+Results are cached for 24 hours. A persistent monthly soft cap stops uncached requests after 200 live SerpAPI calls; uploading an image and running Lens count as two calls. Cache and quota state live under `.cache/`, which is ignored by Git.
 
 ## Tests
 

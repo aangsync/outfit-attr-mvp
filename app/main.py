@@ -11,6 +11,17 @@ from starlette.concurrency import run_in_threadpool
 
 from app.analyzer import AnalyzerConfigurationError, analyze_image
 from app.schema import OutfitAnalysis
+from app.search import (
+    BatchSearchRequest,
+    BatchSearchResponse,
+    SearchConfigurationError,
+    SearchProviderError,
+    SearchQuotaError,
+    SearchRequest,
+    SearchResponse,
+    build_queries,
+    search_item,
+)
 from app.settings import get_settings
 
 logger = logging.getLogger(__name__)
@@ -72,6 +83,58 @@ def index() -> FileResponse:
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.post("/search", response_model=SearchResponse)
+def search(request: SearchRequest) -> SearchResponse:
+    if request.bucket == "best_fit" and not (
+        request.image_url or request.image_base64
+    ):
+        raise HTTPException(status_code=422, detail="Best Fit requires an image.")
+    try:
+        return search_item(request)
+    except (SearchConfigurationError, SearchQuotaError) as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except SearchProviderError as exc:
+        logger.warning("Product search failed: %s", exc)
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@app.post("/search/batch", response_model=BatchSearchResponse)
+def search_batch(request: BatchSearchRequest) -> BatchSearchResponse:
+    responses: list[SearchResponse] = []
+    for item in request.items:
+        item_request = SearchRequest(
+            item=item,
+            hint=request.hint,
+            bucket=request.bucket,
+            max_price=request.max_price,
+            image_url=request.image_url,
+            image_base64=request.image_base64,
+        )
+        if request.bucket == "best_fit" and not (
+            request.image_url or request.image_base64
+        ):
+            responses.append(
+                SearchResponse(
+                    item=item,
+                    query_used=build_queries(
+                        item, request.hint, request.max_price
+                    ).best_fit,
+                    engine_used="skipped_no_image",
+                    bucket="best_fit",
+                    results=[],
+                )
+            )
+            continue
+        try:
+            responses.append(search_item(item_request))
+        except (SearchConfigurationError, SearchQuotaError) as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        except SearchProviderError as exc:
+            logger.warning("Batch product search failed: %s", exc)
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return BatchSearchResponse(items=responses)
 
 
 @app.post("/analyze", response_model=OutfitAnalysis)
