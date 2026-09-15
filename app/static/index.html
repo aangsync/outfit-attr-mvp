@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outfit Attribute MVP</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <p class="eyebrow">MVP</p>
+      <h1>Outfit attribute extractor</h1>
+      <p class="lede">Upload an outfit photo. Get structured metadata for every visible piece.</p>
+    </header>
+
+    <form id="form" class="card">
+      <label class="drop" for="file">
+        <input id="file" name="file" type="file" accept="image/jpeg,image/png,image/webp" required />
+        <span id="filename">Choose a JPEG, PNG, or WebP image</span>
+      </label>
+      <label class="hint-field" for="hint">
+        <span>User hint <small>optional</small></span>
+        <textarea id="hint" name="hint" rows="3" maxlength="1000" placeholder="e.g. this is the bag I care about"></textarea>
+      </label>
+      <p class="privacy-note">Your image is sent to OpenAI for analysis. Location and device metadata are removed first.</p>
+      <button type="submit" id="submit">Analyze outfit</button>
+    </form>
+
+    <section id="preview-wrap" class="hidden">
+      <img id="preview" alt="Uploaded outfit preview" />
+    </section>
+
+    <pre id="status" class="status hidden"></pre>
+    <section id="results" class="hidden"></section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
