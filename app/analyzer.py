@@ -16,6 +16,11 @@ Visibility rules:
 - If the photo is cropped, do not invent bottoms, shoes, or bags that are out of frame.
 - Layered clothes: list each visible layer as its own item (jacket over tee = 2 items).
 - People in the background are not items unless the user photo is clearly of them.
+- For every item, estimate a tight bounding_box using normalized image coordinates:
+    x and y are the top-left corner; width and height are the item dimensions; all values are 0 to 1.
+    Include the complete visible item with minimal surrounding clothing.
+    For small accessories, isolate the accessory itself: a belt box should include the belt and buckle,
+    but exclude as much of the trousers, skirt, or dress beneath it as possible.
 
 Color rules:
 - color_primary = the garment body color, not the print.
@@ -49,7 +54,7 @@ Confidence:
 - High (0.85+) only when the item is clearly visible and attributes are obvious.
 - Lower confidence when cropped, blurry, back-facing, or heavily occluded.
 
-If the image is not fashion-related, return item_count 0, items [], and explain in notes.
+If the image is not fashion-related, return items [] and explain in notes.
 """
 
 USER_PROMPT = """Analyze this outfit photo.

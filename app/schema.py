@@ -17,6 +17,19 @@ Category = Literal[
 ]
 
 
+class BoundingBox(BaseModel):
+    x: float = Field(ge=0, le=1, description="Left edge as a fraction of image width.")
+    y: float = Field(ge=0, le=1, description="Top edge as a fraction of image height.")
+    width: float = Field(gt=0, le=1, description="Width as a fraction of image width.")
+    height: float = Field(gt=0, le=1, description="Height as a fraction of image height.")
+
+    @model_validator(mode="after")
+    def stay_inside_image(self) -> "BoundingBox":
+        if self.x + self.width > 1 or self.y + self.height > 1:
+            raise ValueError("bounding box must stay inside the image")
+        return self
+
+
 class ClothingItem(BaseModel):
     category: Category
     subcategory: str = Field(
@@ -58,6 +71,10 @@ class ClothingItem(BaseModel):
     search_query: str = Field(
         description="A short shopping search query that would find similar items."
     )
+    bounding_box: BoundingBox | None = Field(
+        default=None,
+        description="Tight normalized x/y/width/height bounds around the visible item.",
+    )
     confidence: float = Field(
         ge=0.0,
         le=1.0,
@@ -66,7 +83,6 @@ class ClothingItem(BaseModel):
 
 
 class OutfitAnalysis(BaseModel):
-    item_count: int
     outfit_vibe: str
     palette: list[str]
     occasion_guess: list[str] = Field(default_factory=list)
@@ -76,7 +92,3 @@ class OutfitAnalysis(BaseModel):
         description="Ambiguities: occlusion, lighting, layers that could not be confirmed.",
     )
 
-    @model_validator(mode="after")
-    def synchronize_item_count(self) -> "OutfitAnalysis":
-        self.item_count = len(self.items)
-        return self

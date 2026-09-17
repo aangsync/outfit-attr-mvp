@@ -18,7 +18,6 @@ def test_analyze_forwards_user_hint_and_strips_metadata(monkeypatch) -> None:
         received["content_type"] = content_type
         received["hint"] = hint
         return OutfitAnalysis(
-            item_count=0,
             outfit_vibe="",
             palette=[],
             items=[],
@@ -35,6 +34,7 @@ def test_analyze_forwards_user_hint_and_strips_metadata(monkeypatch) -> None:
     )
 
     assert response.status_code == 200
+    assert "item_count" not in response.json()
     assert received == {
         "content_type": "image/png",
         "hint": "this is the bag I care about",

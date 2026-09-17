@@ -85,7 +85,6 @@ class Product(BaseModel):
     price: float | None = None
     currency: str = "USD"
     merchant: str | None = None
-    bucket: SearchBucket
 
 
 class SearchRequest(BaseModel):
@@ -324,7 +323,6 @@ def normalize_and_bucket(
                 thumbnail=hit.get("thumbnail") or None,
                 price=_price(hit),
                 merchant=hit.get("source") or hit.get("merchant") or None,
-                bucket=bucket,
             )
         )
         if len(products) == num:

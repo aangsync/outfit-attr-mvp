@@ -100,8 +100,8 @@ def test_relevance_filter_drops_jeans_from_belt_results() -> None:
         }
     )
     products = [
-        Product(title="Blue high rise jeans", url="https://shop.test/jeans", bucket="best_fit"),
-        Product(title="Black leather belt gold buckle", url="https://shop.test/belt", bucket="best_fit"),
+        Product(title="Blue high rise jeans", url="https://shop.test/jeans"),
+        Product(title="Black leather belt gold buckle", url="https://shop.test/belt"),
     ]
 
     filtered = filter_and_rank_products(products, belt, belt.search_query)
@@ -114,7 +114,6 @@ def test_relevance_filter_keeps_product_titles_without_a_category_noun() -> None
         Product(
             title="Adidas Firebird Classics in Red",
             url="https://shop.test/firebird",
-            bucket="similar",
         )
     ]
 
@@ -292,7 +291,6 @@ def test_similar_and_related_use_query_only_shopping(monkeypatch, tmp_path) -> N
             Product(
                 title="Red Adidas track pants",
                 url="https://shop.test/track-pants",
-                bucket=kwargs["bucket"],
             )
         ]
 
@@ -321,7 +319,6 @@ def test_similar_retries_a_broader_query_when_detailed_query_is_empty(
             Product(
                 title="Adidas Firebird Track Pants",
                 url="https://shop.test/firebird",
-                bucket=kwargs["bucket"],
             )
         ]
 
@@ -356,7 +353,6 @@ def test_best_fit_falls_back_when_lens_results_are_wrong_category(
             Product(
                 title="Blue wide leg jeans",
                 url="https://shop.test/jeans",
-                bucket="best_fit",
             )
         ],
     )
@@ -366,7 +362,6 @@ def test_best_fit_falls_back_when_lens_results_are_wrong_category(
             Product(
                 title="Black leather belt gold buckle",
                 url="https://shop.test/belt",
-                bucket="best_fit",
             )
         ],
     )
@@ -464,9 +459,11 @@ def test_search_response_product_shape() -> None:
                 thumbnail=None,
                 price=None,
                 merchant=None,
-                bucket="similar",
             )
         ],
     )
 
+    payload = response.model_dump()
+
     assert response.results[0].currency == "USD"
+    assert "bucket" not in payload["results"][0]

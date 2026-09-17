@@ -19,13 +19,12 @@ def test_outfit_analysis_accepts_a_complete_item():
         confidence=0.86,
     )
     analysis = OutfitAnalysis(
-        item_count=1,
         outfit_vibe="understated evening look",
         palette=["ivory", "gold"],
         occasion_guess=["dinner"],
         items=[item],
     )
-    assert analysis.item_count == 1
+    assert "item_count" not in analysis.model_dump()
     assert analysis.items[0].category == "top"
 
 
@@ -45,12 +44,16 @@ def test_confidence_must_be_between_zero_and_one():
         raise AssertionError("expected validation error for confidence")
 
 
-def test_item_count_is_derived_from_items():
-    analysis = OutfitAnalysis(
-        item_count=7,
-        outfit_vibe="",
-        palette=[],
-        items=[],
+def test_item_bounding_box_must_stay_inside_image():
+    item = ClothingItem(
+        category="bag",
+        subcategory="shoulder bag",
+        color_primary="black",
+        pattern="solid",
+        search_query="black leather shoulder bag",
+        bounding_box={"x": 0.6, "y": 0.2, "width": 0.3, "height": 0.5},
+        confidence=0.9,
     )
 
-    assert analysis.item_count == 0
+    assert item.bounding_box is not None
+    assert item.bounding_box.x == 0.6

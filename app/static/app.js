@@ -109,7 +109,7 @@ function render(data) {
 
   results.innerHTML = `
     <div class="summary">
-      <strong>${data.item_count} item(s)</strong>
+      <strong>${analyzedItems.length} item(s)</strong>
       <p>${escapeHtml(data.outfit_vibe || "")}</p>
       <div class="meta">${(data.palette || []).map(chip).join("")}</div>
     </div>

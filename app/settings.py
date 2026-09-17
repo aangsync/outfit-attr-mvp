@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4.1-mini"
     openai_reasoning_effort: Literal["low", "medium", "high"] = "low"
     openai_timeout_seconds: float = 45.0
+    serpapi_api_key: str = ""
+    serpapi_timeout_seconds: float = 60.0
+    serpapi_monthly_soft_cap: int = 200
     max_image_bytes: int = 8 * 1024 * 1024
     max_image_pixels: int = 25_000_000
 
